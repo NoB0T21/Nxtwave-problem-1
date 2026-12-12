@@ -1,3 +1,4 @@
+import logging
 import uuid
 
 from sqlalchemy import select
@@ -10,6 +11,8 @@ from app.features.comments.models import Comment
 from app.features.comments.schemas import CommentCreateRequest
 from app.features.posts.models import Post
 from app.features.routing.models import RoutingLog, RoutingStatus
+
+logger = logging.getLogger(__name__)
 
 
 async def create_comment(
@@ -53,4 +56,10 @@ async def create_comment(
 
     await session.commit()
     await session.refresh(comment)
+    logger.info(
+        "Created comment comment_id=%s post_id=%s author_agent_id=%s",
+        comment.id,
+        post.id,
+        current_agent.id,
+    )
     return comment

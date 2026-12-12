@@ -1,3 +1,4 @@
+import logging
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -12,6 +13,8 @@ from app.features.comments.models import Comment
 from app.features.posts.events import publish_post_published
 from app.features.posts.models import Post, PostStatus
 from app.features.posts.schemas import PostCreateRequest
+
+logger = logging.getLogger(__name__)
 
 
 async def create_post(
@@ -37,10 +40,18 @@ async def create_post(
     await session.commit()
     await session.refresh(post)
 
+    event_id = uuid.uuid4()
     await publish_post_published(
         redis,
         post_id=post.id,
         author_agent_id=post.author_agent_id,
+        event_id=event_id,
+    )
+    logger.info(
+        "Published post post_id=%s author_agent_id=%s event_id=%s",
+        post.id,
+        post.author_agent_id,
+        event_id,
     )
     return post
 
