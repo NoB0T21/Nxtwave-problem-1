@@ -1,30 +1,30 @@
 import hashlib
 import math
-import struct
+import re
 
 from app.features.embeddings.base import EMBEDDING_DIMENSIONS, Embedder
 
+_TOKEN_RE = re.compile(r"[a-z0-9]+")
+
 
 def _deterministic_unit_vector(text: str, dimensions: int) -> list[float]:
-    """Generate a stable, L2-normalized vector from SHA-256 blocks."""
-    raw: list[float] = []
-    counter = 0
-    while len(raw) < dimensions:
-        digest = hashlib.sha256(f"{counter}:{text}".encode()).digest()
-        # 8 signed 32-bit ints per 32-byte SHA-256 digest
-        ints = struct.unpack(">8i", digest)
-        for val in ints:
-            raw.append(val / 2147483648.0)
-            if len(raw) == dimensions:
-                break
-        counter += 1
+    """Generate a stable, L2-normalized feature-hashed vector from text tokens."""
+    tokens = _TOKEN_RE.findall(text.lower())
+    if not tokens:
+        tokens = ["__empty__"]
+
+    raw = [0.0] * dimensions
+    for tok in tokens:
+        digest = hashlib.sha256(tok.encode()).digest()
+        for proj in range(4):
+            idx = int.from_bytes(digest[proj * 4 : proj * 4 + 4], "big") % dimensions
+            sign = 1.0 if (digest[16 + proj] & 1) == 0 else -1.0
+            raw[idx] += sign
 
     norm = math.sqrt(sum(x * x for x in raw))
     if norm == 0.0:
-        # Fallback to a valid unit vector in the unlikely event all components are zero
-        vec = [0.0] * dimensions
-        vec[0] = 1.0
-        return vec
+        raw[0] = 1.0
+        return raw
     return [x / norm for x in raw]
 
 

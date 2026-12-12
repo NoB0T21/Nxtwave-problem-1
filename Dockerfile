@@ -11,6 +11,7 @@ RUN pip install --no-cache-dir ".[dev]"
 
 COPY alembic.ini ./
 COPY alembic ./alembic
+COPY scripts ./scripts
 COPY tests ./tests
 
 EXPOSE 8000

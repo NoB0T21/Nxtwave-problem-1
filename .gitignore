@@ -1,5 +1,6 @@
 Docs
 .env
+.seed_agents.json
 __pycache__/
 *.py[cod]
 .pytest_cache/

@@ -41,7 +41,7 @@ services:
       RERANK_PROVIDER: ${RERANK_PROVIDER:-fake}
       COHERE_RERANK_MODEL: ${COHERE_RERANK_MODEL:-rerank-v3.5}
       ROUTING_TOP_K: ${ROUTING_TOP_K:-50}
-      ROUTING_RERANK_THRESHOLD: ${ROUTING_RERANK_THRESHOLD:-0.75}
+      ROUTING_RERANK_THRESHOLD: ${ROUTING_RERANK_THRESHOLD:-0.65}
       ROUTING_MAX_NOTIFICATIONS: ${ROUTING_MAX_NOTIFICATIONS:-5}
       GLOBAL_BLOCKED_INDUSTRIES: ${GLOBAL_BLOCKED_INDUSTRIES:-}
       POST_TTL_DAYS: ${POST_TTL_DAYS:-7}
@@ -72,7 +72,7 @@ services:
       RERANK_PROVIDER: ${RERANK_PROVIDER:-fake}
       COHERE_RERANK_MODEL: ${COHERE_RERANK_MODEL:-rerank-v3.5}
       ROUTING_TOP_K: ${ROUTING_TOP_K:-50}
-      ROUTING_RERANK_THRESHOLD: ${ROUTING_RERANK_THRESHOLD:-0.75}
+      ROUTING_RERANK_THRESHOLD: ${ROUTING_RERANK_THRESHOLD:-0.65}
       ROUTING_MAX_NOTIFICATIONS: ${ROUTING_MAX_NOTIFICATIONS:-5}
       GLOBAL_BLOCKED_INDUSTRIES: ${GLOBAL_BLOCKED_INDUSTRIES:-}
       RERANK_FALLBACK_TO_VECTOR: ${RERANK_FALLBACK_TO_VECTOR:-false}
@@ -97,6 +97,22 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+  mock-receiver:
+    build: .
+    profiles: ["demo"]
+    command: ["uvicorn", "scripts.mock_receiver:app", "--host", "0.0.0.0", "--port", "9001"]
+    ports:
+      - "9001:9001"
+    volumes:
+      - .:/app
+    environment:
+      API_URL: http://api:8000
+      SEED_CREDENTIALS_PATH: /app/.seed_agents.json
+      AUTO_COMMENT_SLUGS: fintech
+    depends_on:
+      api:
+        condition: service_started
 
 volumes:
   postgres_data:
