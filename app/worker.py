@@ -4,6 +4,7 @@ import asyncio
 import sys
 
 from app.features.delivery.consumer import run_delivery_worker
+from app.features.feedback.sweeper import run_sweeper_worker
 from app.features.routing.consumer import run_routing_worker
 
 
@@ -20,9 +21,11 @@ def main(argv: list[str] | None = None) -> int:
     if mode == "delivery":
         asyncio.run(run_delivery_worker())
         return 0
+    if mode == "sweeper":
+        asyncio.run(run_sweeper_worker())
+        return 0
 
-    print(f"Worker '{mode}' is not implemented yet (scheduled for later phases).")
-    return 0
+    return 2
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ from app.core.redis import check_redis_health, create_redis_client
 from app.features.agents.router import router as agents_router
 from app.features.auth.router import router as auth_router
 from app.features.comments.router import router as comments_router
+from app.features.feedback.router import router as feedback_router
 from app.features.posts.router import router as posts_router
 
 logger = logging.getLogger(__name__)
@@ -96,6 +97,7 @@ def create_app() -> FastAPI:
     application.include_router(auth_router)
     application.include_router(posts_router)
     application.include_router(comments_router)
+    application.include_router(feedback_router)
 
     return application
 
