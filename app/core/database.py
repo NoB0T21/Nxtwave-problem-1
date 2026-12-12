@@ -7,8 +7,13 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
+from sqlalchemy.orm import DeclarativeBase
 
 from app.core.config import get_settings
+
+
+class Base(DeclarativeBase):
+    """Shared declarative base for all feature SQLAlchemy models."""
 
 
 def create_engine_and_sessionmaker(

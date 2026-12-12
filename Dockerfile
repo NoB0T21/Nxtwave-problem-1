@@ -9,6 +9,8 @@ COPY pyproject.toml README.md ./
 COPY app ./app
 RUN pip install --no-cache-dir ".[dev]"
 
+COPY alembic.ini ./
+COPY alembic ./alembic
 COPY tests ./tests
 
 EXPOSE 8000
