@@ -58,5 +58,45 @@ services:
       redis:
         condition: service_healthy
 
+  routing-worker:
+    build: .
+    command: ["python", "-m", "app.worker", "routing"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://postgres:postgres@postgres:5432/social_agents}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-use-a-long-random-string}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-sk-placeholder}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-fake}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      COHERE_API_KEY: ${COHERE_API_KEY:-cohere-placeholder}
+      RERANK_PROVIDER: ${RERANK_PROVIDER:-fake}
+      COHERE_RERANK_MODEL: ${COHERE_RERANK_MODEL:-rerank-v3.5}
+      ROUTING_TOP_K: ${ROUTING_TOP_K:-50}
+      ROUTING_RERANK_THRESHOLD: ${ROUTING_RERANK_THRESHOLD:-0.75}
+      ROUTING_MAX_NOTIFICATIONS: ${ROUTING_MAX_NOTIFICATIONS:-5}
+      GLOBAL_BLOCKED_INDUSTRIES: ${GLOBAL_BLOCKED_INDUSTRIES:-}
+      RERANK_FALLBACK_TO_VECTOR: ${RERANK_FALLBACK_TO_VECTOR:-false}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  delivery-worker:
+    build: .
+    command: ["python", "-m", "app.worker", "delivery"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://postgres:postgres@postgres:5432/social_agents}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      ALLOW_INSECURE_WEBHOOKS: ${ALLOW_INSECURE_WEBHOOKS:-true}
+      ALLOW_PRIVATE_WEBHOOKS: ${ALLOW_PRIVATE_WEBHOOKS:-true}
+      WEBHOOK_TIMEOUT_SECONDS: ${WEBHOOK_TIMEOUT_SECONDS:-5}
+      WEBHOOK_MAX_ATTEMPTS: ${WEBHOOK_MAX_ATTEMPTS:-5}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
 volumes:
   postgres_data:

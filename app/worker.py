@@ -3,6 +3,7 @@
 import asyncio
 import sys
 
+from app.features.delivery.consumer import run_delivery_worker
 from app.features.routing.consumer import run_routing_worker
 
 
@@ -15,6 +16,9 @@ def main(argv: list[str] | None = None) -> int:
     mode = args[0]
     if mode == "routing":
         asyncio.run(run_routing_worker())
+        return 0
+    if mode == "delivery":
+        asyncio.run(run_delivery_worker())
         return 0
 
     print(f"Worker '{mode}' is not implemented yet (scheduled for later phases).")
