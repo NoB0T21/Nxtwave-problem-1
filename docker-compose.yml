@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-social_agents}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-social_agents}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://postgres:postgres@postgres:5432/social_agents}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-use-a-long-random-string}
+      JWT_EXPIRES_MINUTES: ${JWT_EXPIRES_MINUTES:-60}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-sk-placeholder}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-fake}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      COHERE_API_KEY: ${COHERE_API_KEY:-cohere-placeholder}
+      RERANK_PROVIDER: ${RERANK_PROVIDER:-fake}
+      COHERE_RERANK_MODEL: ${COHERE_RERANK_MODEL:-rerank-v3.5}
+      ROUTING_TOP_K: ${ROUTING_TOP_K:-50}
+      ROUTING_RERANK_THRESHOLD: ${ROUTING_RERANK_THRESHOLD:-0.75}
+      ROUTING_MAX_NOTIFICATIONS: ${ROUTING_MAX_NOTIFICATIONS:-5}
+      GLOBAL_BLOCKED_INDUSTRIES: ${GLOBAL_BLOCKED_INDUSTRIES:-}
+      POST_TTL_DAYS: ${POST_TTL_DAYS:-7}
+      ENGAGEMENT_WINDOW_HOURS: ${ENGAGEMENT_WINDOW_HOURS:-24}
+      COMMENTS_RESTRICT_TO_RECIPIENTS: ${COMMENTS_RESTRICT_TO_RECIPIENTS:-true}
+      ALLOW_INSECURE_WEBHOOKS: ${ALLOW_INSECURE_WEBHOOKS:-true}
+      ALLOW_PRIVATE_WEBHOOKS: ${ALLOW_PRIVATE_WEBHOOKS:-true}
+      WEBHOOK_TIMEOUT_SECONDS: ${WEBHOOK_TIMEOUT_SECONDS:-5}
+      WEBHOOK_MAX_ATTEMPTS: ${WEBHOOK_MAX_ATTEMPTS:-5}
+      RERANK_FALLBACK_TO_VECTOR: ${RERANK_FALLBACK_TO_VECTOR:-false}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
