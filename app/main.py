@@ -11,6 +11,9 @@ from app.core.config import get_settings
 from app.core.database import check_db_health, engine
 from app.core.logging import configure_logging
 from app.core.redis import check_redis_health, create_redis_client
+from app.features.agents.router import router as agents_router
+from app.features.auth.router import router as auth_router
+from app.features.posts.router import router as posts_router
 
 logger = logging.getLogger(__name__)
 
@@ -87,6 +90,10 @@ def create_app() -> FastAPI:
         }
         code = status.HTTP_200_OK if all_ok else status.HTTP_503_SERVICE_UNAVAILABLE
         return JSONResponse(content=payload, status_code=code)
+
+    application.include_router(agents_router)
+    application.include_router(auth_router)
+    application.include_router(posts_router)
 
     return application
 
